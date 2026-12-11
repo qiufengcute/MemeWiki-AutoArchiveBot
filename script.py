@@ -33,13 +33,14 @@ def __post(data):
     return j
 
 def _post(data, s):
+    se = None
     for i in range(5):
         try:
             return __post(data)
-        except:
+        except Exception as e:
+            se = e
             print(s + " 重试：" + str(i))
-        else:
-            break
+    raise se
 
 def login(username, botpassword):
     global _csrf
@@ -71,13 +72,14 @@ def _getPage(title):
     return p["revisions"][0]["slots"]["main"]["content"]
 
 def getPage(title):
+    se = None
     for i in range(5):
         try:
             return _getPage(title)
-        except:
+        except Exception as e:
+            se = e
             print("getPage 重试：" + str(i))
-        else:
-            break
+    raise se
 
 def writePage(title, text, summary):
     j = _post({"action": "edit", "title": title, "text": text,
@@ -85,13 +87,18 @@ def writePage(title, text, summary):
     return j["edit"]
 
 # 登录
+se = None
 for i in range(5):
     try:
         login(os.getenv("BOTNAME"), os.getenv("BOTPWD"))
-    except:
+    except Exception as e:
+        se = e
         print("login 重试：" + str(i))
     else:
+        se = None
         break
+if se:
+    raise se
 
 # 获取页面源码
 pagesource = {}
