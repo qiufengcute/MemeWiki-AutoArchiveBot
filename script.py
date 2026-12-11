@@ -32,12 +32,12 @@ def __post(data):
         raise RuntimeError(j["error"])
     return j
 
-def _post(data):
+def _post(data, s):
     for i in range(5):
         try:
             return __post(data)
         except:
-            print("重试：" + str(i))
+            print(s + " 重试：" + str(i))
         else:
             break
 
@@ -49,7 +49,7 @@ def login(username, botpassword):
         raise RuntimeError("被 Cloudflare challenge")
     token = r.json()["query"]["tokens"]["logintoken"]
     j = _post({"action": "login", "lgname": username,
-               "lgpassword": botpassword, "lgtoken": token})
+               "lgpassword": botpassword, "lgtoken": token}, "login 内 post")
     if j["login"]["result"] != "Success":
         raise RuntimeError(j["login"])
     r = S.get(API, params={"action": "query", "meta": "tokens", "format": "json"})
@@ -75,39 +75,21 @@ def getPage(title):
         try:
             return _getPage(title)
         except:
-            print("重试：" + str(i))
+            print("getPage 重试：" + str(i))
         else:
             break
 
 def writePage(title, text, summary):
     j = _post({"action": "edit", "title": title, "text": text,
-               "summary": summary, "token": _csrf, "bot": "1", "maxlag": "5"})
+               "summary": summary, "token": _csrf, "bot": "1", "maxlag": "5"}, "writePage")
     return j["edit"]
 
-def getUserGroups(username):
-    r = S.get(API, params={
-        "action": "query",
-        "list": "users",
-        "ususers": username,
-        "usprop": "groups",
-        "format": "json",
-        "formatversion": "2",
-    }, timeout=30)
-    if r.headers.get("cf-mitigated") == "challenge":
-        raise RuntimeError("被 Cloudflare challenge")
-    j = r.json()
-    if "error" in j:
-        raise RuntimeError(j["error"])
-    users = j["query"]["users"]
-    if not users or users[0].get("missing") is not None:
-        return None  # 用户不存在
-    return users[0].get("groups", [])
-
+# 登录
 for i in range(5):
     try:
         login(os.getenv("BOTNAME"), os.getenv("BOTPWD"))
     except:
-        print("重试：" + str(i))
+        print("login 重试：" + str(i))
     else:
         break
 
