@@ -1,7 +1,7 @@
 from curl_cffi import requests
 import os
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
 import json
 
@@ -93,7 +93,7 @@ for p in list(CONFIG["PAGES"].keys()):
     talksource = pagesource[p]
     edit_flag = False
     for i, t in enumerate(talksource):
-        if re.match(r":@ArchiveBot 存档 .*", t):
+        if re.match(r":@AutoArchiveBot 存档 .*", t):
             flag = False
             for c in talksource[i + 1:]:
                 if not (c[0] == ":" and c[1] == ":" and c[2] != ":"):
@@ -110,7 +110,7 @@ for p in list(CONFIG["PAGES"].keys()):
                 logs += "\n" + f"[{save.year}-{save.month}-{save.day}] 新建存档#{CONFIG["MAX_ID"]}"
                 CONFIG["MAX_ID"] += 1
               
-        if re.match(r":@ArchiveBot 取消存档 .*", t):
+        if re.match(r":@AutoArchiveBot 取消存档 .*", t):
             save_id = -1
             for c in talksource[i + 1:]:
                 if not (c[0] == ":" and c[1] == ":" and c[2] != ":"):
@@ -128,7 +128,7 @@ for p in list(CONFIG["PAGES"].keys()):
                 logs += "\n" + f"[{save.year}-{save.month}-{save.day}] 取消存档#{save_id}"
 
     if edit_flag:
-        writePage(CONFIG["CONFIG"]["base"].replace("{name}", p), "\n".join(newtalk), "AutoArchiveBot 用户指令处理")
+        writePage(CONFIG["CONFIG"]["base"].replace("{name}", p), "\n".join(talksource), "AutoArchiveBot 用户指令处理")
 
 # 存档
 for p, v in CONFIG["PAGES"].items():
@@ -137,8 +137,8 @@ for p, v in CONFIG["PAGES"].items():
     change = False
     vi = list(v.items())
     for i, d in vi:
-        if today >= datetime(d[0], d[1], d[2]):
-            logs += "\n" + f"[{save.year}-{save.month}-{save.day}] 存档#{i}"
+        if today >= date(d[0], d[1], d[2]):
+            logs += "\n" + f"[{today.year}-{today.month}-{today.day}] 存档#{i}"
             title_line = -1
             end_line = -1
             flag = False
@@ -156,13 +156,15 @@ for p, v in CONFIG["PAGES"].items():
                 archivesource += "\n\n" + talksource[title_line:end_line]
                 for _ in range(title_line, end_line):
                     del talksource[title_line]
-            del CONFIG["PAGES"][p][i]
+            else:
+                logs += "\n" + f"[{today.year}-{today.month}-{today.day}][ERROR] 存档#{i}失败：未找到留言"
+            del CONFIG["PAGES"][p][str(i)]
     if change:
         writePage(CONFIG["CONFIG"]["base"].replace("{name}", p), "\n".join(talksource), "AutoArchiveBot 存档[1]")
-        writePage(CONFIG["CONFIG"]["base"].replace("{name}", p), "\n".join(archivesource), "AutoArchiveBot 存档[2]")
+        writePage(CONFIG["CONFIG"]["archive"].replace("{name}", p), "\n".join(archivesource), "AutoArchiveBot 存档[2]")
 
 with open("./archive.json", "w", encoding="utf-8") as f:
-    f.write(CONFIG)
+    f.write(json.dumps(CONFIG))
 
 with open("./log.txt", "w", encoding="utf-8") as f:
     f.write(logs)
