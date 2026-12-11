@@ -42,6 +42,7 @@ def login(username, botpassword):
     if j["login"]["result"] != "Success":
         raise RuntimeError(j["login"])
     r = S.get(API, params={"action": "query", "meta": "tokens", "format": "json"})
+    r.raise_for_status()
     _csrf = r.json()["query"]["tokens"]["csrftoken"]
 
 def getPage(title):
