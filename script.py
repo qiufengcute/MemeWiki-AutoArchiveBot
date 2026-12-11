@@ -36,6 +36,7 @@ def login(username, botpassword):
     global _csrf
     r = S.get(API, params={"action": "query", "meta": "tokens",
                            "type": "login", "format": "json"})
+    r.raise_for_status()
     token = r.json()["query"]["tokens"]["logintoken"]
     j = _post({"action": "login", "lgname": username,
                "lgpassword": botpassword, "lgtoken": token})
