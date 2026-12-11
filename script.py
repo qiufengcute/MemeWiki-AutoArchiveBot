@@ -37,7 +37,7 @@ def _post(data):
         try:
             return __post(data)
         except:
-            pass
+            print("重试：" + str(i))
         else:
             break
 
@@ -75,7 +75,7 @@ def getPage(title):
         try:
             return _getPage(title)
         except:
-            pass
+            print("重试：" + str(i))
         else:
             break
 
@@ -107,7 +107,7 @@ for i in range(5):
     try:
         login(os.getenv("BOTNAME"), os.getenv("BOTPWD"))
     except:
-        pass
+        print("重试：" + str(i))
     else:
         break
 
