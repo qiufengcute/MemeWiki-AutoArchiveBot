@@ -3,9 +3,10 @@ import os
 import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+import json
 
 with open("./archive.json", "r", encoding="utf-8") as f:
-    CONFIG = f.read()
+    CONFIG = json.loads(f.read())
 
 with open("./log.txt", "r", encoding="utf-8") as f:
     logs = f.read()
