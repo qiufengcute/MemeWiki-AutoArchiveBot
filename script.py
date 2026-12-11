@@ -22,7 +22,7 @@ S.headers.update({
 
 _csrf = None
 
-def _post(data):
+def __post(data):
     data = {**data, "format": "json", "formatversion": "2"}
     r = S.post(API, data=data, timeout=30)
     if r.headers.get("cf-mitigated") == "challenge":
@@ -31,6 +31,15 @@ def _post(data):
     if "error" in j:
         raise RuntimeError(j["error"])
     return j
+
+def _post(data):
+    for i in range(5):
+        try:
+            return __post(data)
+        except:
+            pass
+        else:
+            break
 
 def login(username, botpassword):
     global _csrf
@@ -48,7 +57,7 @@ def login(username, botpassword):
         raise RuntimeError("被 Cloudflare challenge")
     _csrf = r.json()["query"]["tokens"]["csrftoken"]
 
-def getPage(title):
+def _getPage(title):
     r = S.get(API, params={
         "action": "query", "prop": "revisions",
         "rvprop": "content|timestamp", "rvslots": "main",
@@ -60,6 +69,15 @@ def getPage(title):
     if p.get("missing"):
         return None
     return p["revisions"][0]["slots"]["main"]["content"]
+
+def getPage(title):
+    for i in range(5):
+        try:
+            return _getPage(title)
+        except:
+            pass
+        else:
+            break
 
 def writePage(title, text, summary):
     j = _post({"action": "edit", "title": title, "text": text,
@@ -85,7 +103,13 @@ def getUserGroups(username):
         return None  # 用户不存在
     return users[0].get("groups", [])
 
-login(os.getenv("BOTNAME"), os.getenv("BOTPWD"))
+for i in range(5):
+    try:
+        login(os.getenv("BOTNAME"), os.getenv("BOTPWD"))
+    except:
+        pass
+    else:
+        break
 
 # 获取页面源码
 pagesource = {}
