@@ -1,0 +1,14 @@
+{
+  "CONFIG": {
+    "base": "MemeWiki讨论:社区讨论/{name}",
+    "archive": "MemeWiki:社区讨论/{name}/存档",
+    "apiurl": "https://memepedia.miraheze.org/w/api.php"
+  },
+  "MAX_ID": 0,
+  "PAGES": {
+    "操作请求": {},
+    "投票": {},
+    "建议": {},
+    "征集": {}
+  }
+}
