@@ -36,14 +36,16 @@ def login(username, botpassword):
     global _csrf
     r = S.get(API, params={"action": "query", "meta": "tokens",
                            "type": "login", "format": "json"})
-    r.raise_for_status()
+    if r.headers.get("cf-mitigated") == "challenge":
+        raise RuntimeError("被 Cloudflare challenge")
     token = r.json()["query"]["tokens"]["logintoken"]
     j = _post({"action": "login", "lgname": username,
                "lgpassword": botpassword, "lgtoken": token})
     if j["login"]["result"] != "Success":
         raise RuntimeError(j["login"])
     r = S.get(API, params={"action": "query", "meta": "tokens", "format": "json"})
-    r.raise_for_status()
+    if r.headers.get("cf-mitigated") == "challenge":
+        raise RuntimeError("被 Cloudflare challenge")
     _csrf = r.json()["query"]["tokens"]["csrftoken"]
 
 def getPage(title):
