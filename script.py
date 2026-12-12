@@ -18,6 +18,7 @@ today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
 S = requests.Session(impersonate="chrome")
 S.headers.update({
     "Accept": "application/json",
+    "User-Agent": "MemeWiki-AutoArchiveBot/1.0 (qiuqfeng@outlook.com)"
 })
 
 _csrf = None
