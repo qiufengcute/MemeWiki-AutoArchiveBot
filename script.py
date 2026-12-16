@@ -1,4 +1,4 @@
-from curl_cffi import requests
+from requests import Session
 import os
 import re
 from datetime import datetime, date, timedelta
@@ -33,7 +33,7 @@ MARK_RE = re.compile(
 CMD_ARCHIVE_RE = re.compile(r":@AutoArchiveBot 存档 .*")
 CMD_CANCEL_RE = re.compile(r":@AutoArchiveBot 取消存档 .*")
 
-S = requests.Session(impersonate="chrome")
+S = requests.Session()
 S.headers.update({
     "Accept": "application/json",
     "User-Agent": "MemeWiki-AutoArchiveBot/1.0 (qiuqfeng@outlook.com)"
