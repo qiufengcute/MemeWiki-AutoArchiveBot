@@ -1,14 +1,1 @@
-{
-  "CONFIG": {
-    "base": "MemeWiki讨论:社区讨论/{name}",
-    "archive": "MemeWiki:社区讨论/{name}/存档",
-    "apiurl": "https://memepedia.miraheze.org/w/api.php"
-  },
-  "MAX_ID": 0,
-  "PAGES": {
-    "操作请求": {},
-    "投票": {},
-    "建议": {},
-    "征集": {}
-  }
-}
+{"CONFIG": {"base": "MemeWiki\u8ba8\u8bba:\u793e\u533a\u8ba8\u8bba/{name}", "archive": "MemeWiki:\u793e\u533a\u8ba8\u8bba/{name}/\u5b58\u6863", "apiurl": "https://memepedia.miraheze.org/w/api.php"}, "MAX_ID": 1, "PAGES": {"\u64cd\u4f5c\u8bf7\u6c42": {"0": [2026, 12, 21]}, "\u6295\u7968": {}, "\u5efa\u8bae": {}, "\u5f81\u96c6": {}}}
